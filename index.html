@@ -49,6 +49,7 @@ label{font-size:14px;color:var(--mute);flex:1;min-width:0}
 .moment p{overflow:hidden;margin-top:4px;line-height:1.7}
 .moment .ph{float:right;width:84px;height:92px;margin:0 0 6px 12px;padding:4px 4px 12px;background:#fff;box-shadow:0 2px 8px #0003;transform:rotate(2deg);overflow:hidden}
 .daynote{margin-top:18px;background:repeating-linear-gradient(transparent 0 27px,#8884 27px 28px);border-radius:0;padding:0;line-height:28px;font-family:inherit;resize:vertical}
+audio{width:100%;height:40px;display:block}.clip{margin-bottom:8px}.clip small{display:block;color:var(--mute);font-size:11px}.clip a{color:inherit}
 </style></head><body>
 <header><h1>Kerala Bird Diary</h1><p id="sum"></p><input id="q" type="search" placeholder="Search English, Malayalam or scientific name"></header>
 <div class="chips" id="chips"></div><main id="view"></main>
@@ -90,14 +91,30 @@ function render(){
  $('#view').innerHTML=h;
 }
 function open(html){const s=$('#sheet');if(s.hidden)history.pushState({s:1},'');s.innerHTML='<button class="back" data-a="back">Back</button>'+html;s.hidden=false;s.scrollTop=0}
-onpopstate=()=>{$('#sheet').hidden=true;render()};
+onpopstate=()=>{$('#sheet').innerHTML='';$('#sheet').hidden=true;render()};
+const clips={};
+document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()}),true);
+async function sounds(id){
+ const show=h=>{const el=$('#snd');if(el&&el.dataset.s===id)el.innerHTML=h};
+ show('<p>Looking for recordings…</p>');
+ try{
+  if(!clips[id]){
+   const url='https://api.inaturalist.org/v1/observations?sounds=true&quality_grade=research&sound_license=cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa&order_by=votes&per_page=3&taxon_name='+encodeURIComponent(bird(id).scientific_name);
+   const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return(await r.json()).results.flatMap(o=>o.sounds.filter(x=>x.file_url).slice(0,1).map(x=>({src:x.file_url,by:x.attribution,page:o.uri,place:o.place_guess})))};
+   let c=await get(url+'&lat=10.5&lng=76.3&radius=800');
+   if(!c.length)c=await get(url);
+   clips[id]=c;
+  }
+  show(clips[id].length?'<p>Listen</p>'+clips[id].map(c=>`<div class="clip"><audio controls preload="none" src="${esc(c.src)}"></audio><small>${esc(c.place)}. ${esc(c.by)}. <a href="${esc(c.page)}" target="_blank">Source</a></small></div>`).join(''):'<p>No recording found for this bird.</p>');
+ }catch(e){show('<p>Could not load sounds. Check your internet and open this bird again.</p>')}
+}
 function detail(id){const b=bird(id);
- open(`<div class="ph hero">${img(b,1)}</div><div class="body"><div><h2>${esc(b.common_name)}</h2><p>${esc(b.malayalam_name)}</p><p><i>${esc(b.scientific_name)}</i></p></div><button class="main" data-a="new" data-id="${id}">Log a sighting</button><p>${esc(b.residency_status)}, ${esc(b.endemism)}<br>Habitat: ${esc(b.primary_habitat)}<br>Family: ${esc(b.family)}<br>IUCN ${esc(b.iucn_status)}, Wildlife Act ${esc(b.wpa_schedule)}</p><p>You have logged it ${count(id)} times.</p><a class="soft" target="_blank" href="https://en.wikipedia.org/wiki/${encodeURIComponent(b.scientific_name)}">Photo credit and more on Wikipedia</a></div>`)}
+ open(`<div class="ph hero">${img(b,1)}</div><div class="body"><div><h2>${esc(b.common_name)}</h2><p>${esc(b.malayalam_name)}</p><p><i>${esc(b.scientific_name)}</i></p></div><div id="snd" data-s="${id}"></div><button class="main" data-a="new" data-id="${id}">Log a sighting</button><p>${esc(b.residency_status)}, ${esc(b.endemism)}<br>Habitat: ${esc(b.primary_habitat)}<br>Family: ${esc(b.family)}<br>IUCN ${esc(b.iucn_status)}, Wildlife Act ${esc(b.wpa_schedule)}</p><p>You have logged it ${count(id)} times.</p><a class="soft" target="_blank" href="https://en.wikipedia.org/wiki/${encodeURIComponent(b.scientific_name)}">Photo credit and more on Wikipedia</a></div>`);sounds(id)}
 const DO=['Perched','Feeding','Calling','Singing','Flying','Foraging on ground','Bathing','Drinking','Nesting','With chicks','Courting'];
 function form(id,e){const d=new Date(),p=n=>String(n).padStart(2,'0');
  draft=e?{...e,doing:[...e.doing]}:{id:Date.now(),bird:id,date:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,time:`${p(d.getHours())}:${p(d.getMinutes())}`,count:1,place:'Home',doing:[],notes:''};
  const f=(k,n,t)=>`<label>${n}<input id="f_${k}" type="${t}" value="${esc(draft[k])}"></label>`;
- open(`<div class="body" style="padding-top:calc(64px + env(safe-area-inset-top))"><h2>${esc(bird(draft.bird).common_name)}</h2><div class="row">${f('date','Date','date')}${f('time','Time','time')}</div><div class="row">${f('count','How many','number')}${f('place','Where','text')}</div><div><p>What was it doing?</p><div class="pick">${DO.map(x=>`<button data-d="${x}" class="${draft.doing.includes(x)?'on':''}">${x}</button>`).join('')}</div></div><label>Notes<textarea id="f_notes" rows="4">${esc(draft.notes)}</textarea></label><button class="main" data-a="save">Save sighting</button>${e?'<button class="soft" data-a="del">Delete sighting</button>':''}</div>`)}
+ open(`<div class="body" style="padding-top:calc(64px + env(safe-area-inset-top))"><h2>${esc(bird(draft.bird).common_name)}</h2><div id="snd" data-s="${draft.bird}"></div><div class="row">${f('date','Date','date')}${f('time','Time','time')}</div><div class="row">${f('count','How many','number')}${f('place','Where','text')}</div><div><p>What was it doing?</p><div class="pick">${DO.map(x=>`<button data-d="${x}" class="${draft.doing.includes(x)?'on':''}">${x}</button>`).join('')}</div></div><label>Notes<textarea id="f_notes" rows="4">${esc(draft.notes)}</textarea></label><button class="main" data-a="save">Save sighting</button>${e?'<button class="soft" data-a="del">Delete sighting</button>':''}</div>`);sounds(draft.bird)}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 document.onclick=async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.tab){tab=d.tab;render();scrollTo(0,0)}else if(d.f){filter=d.f;render()}else if(d.b)detail(d.b)
