@@ -87,25 +87,39 @@ function render(){
   h=h?`<div class="grid">${h}</div>`:'<p class="empty">No birds match. Try another name or filter.</p>';
  }else if(tab==='diary'){
   h=journal(hit);
- }else h=`<div class="body"><p>Your diary is stored only on this phone. Save a backup now and then, especially before clearing Chrome data.</p><button class="main" data-a="json">Save backup file</button><label class="soft">Restore from a backup file<input type="file" id="imp" accept=".json"></label><button class="soft" data-a="csv">Export diary as spreadsheet (CSV)</button><button class="soft" data-a="off">Download all pictures for offline use</button><p id="msg">${Object.keys(pics).length} of ${BIRDS.length} pictures found. Pictures come from Wikipedia and Wikimedia Commons.</p></div>`;
+ }else h=`<div class="body"><p>Your diary is stored only on this phone. Save a backup now and then, especially before clearing Chrome data.</p><button class="main" data-a="json">Save backup file</button><label class="soft">Restore from a backup file<input type="file" id="imp" accept=".json"></label><button class="soft" data-a="csv">Export diary as spreadsheet (CSV)</button><label>xeno-canto API key, for clearer bird sounds (kept only on this phone)<input id="xc" type="password" autocomplete="off" value="${esc(load('klbird.xckey',''))}"></label><button class="soft" data-a="xc">Save key</button><button class="soft" data-a="off">Download all pictures for offline use</button><p id="msg">${Object.keys(pics).length} of ${BIRDS.length} pictures found. Pictures come from Wikipedia and Wikimedia Commons.</p></div>`;
  $('#view').innerHTML=h;
 }
 function open(html){const s=$('#sheet');if(s.hidden)history.pushState({s:1},'');s.innerHTML='<button class="back" data-a="back">Back</button>'+html;s.hidden=false;s.scrollTop=0}
 onpopstate=()=>{$('#sheet').innerHTML='';$('#sheet').hidden=true;render()};
 const clips={};
 document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()}),true);
+async function findClips(b){
+ const json=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()},key=load('klbird.xckey','');
+ if(key)try{
+  const[g,p]=b.scientific_name.split(' ');
+  for(const extra of[' q:A cnt:india',' q:A','']){
+   const r=await json('https://xeno-canto.org/api/3/recordings?query='+encodeURIComponent(`gen:${g} sp:${p}${extra}`)+'&key='+encodeURIComponent(key));
+   const l=(r.recordings||[]).filter(x=>x.file).sort((x,y)=>(x.also||[]).filter(Boolean).length-(y.also||[]).filter(Boolean).length).slice(0,3);
+   if(l.length)return{from:'Recordings from xeno-canto',list:l.map(x=>({src:x.file,by:`${x.type}, ${x.loc}. ${x.rec}.`,page:'https://xeno-canto.org/'+x.id}))};
+  }
+ }catch(e){}
+ for(const t of[b.scientific_name,b.common_name])try{
+  const r=await json('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=images&gimlimit=500&prop=imageinfo&iiprop=url|mime&titles='+encodeURIComponent(t));
+  const l=Object.values(r.query?.pages||{}).filter(x=>/\.(ogg|oga|mp3|wav|flac)$/i.test(x.title)&&!/spoken|pronunc|File:(en|ml|hi|la)[-_]/i.test(x.title)&&x.imageinfo).slice(0,3);
+  if(l.length)return{from:'Recordings from Wikipedia',list:l.map(x=>({src:x.imageinfo[0].url,by:x.title.replace(/^File:|\.\w+$/g,'')+'.',page:x.imageinfo[0].descriptionurl}))};
+ }catch(e){}
+ const u='https://api.inaturalist.org/v1/observations?sounds=true&quality_grade=research&sound_license=cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa&order_by=votes&per_page=3&taxon_name='+encodeURIComponent(b.scientific_name);
+ const r=await json(u);
+ return{from:'Field recordings from iNaturalist. These can be noisy or faint.',list:r.results.flatMap(o=>o.sounds.filter(x=>x.file_url).slice(0,1).map(x=>({src:x.file_url,by:x.attribution,page:o.uri})))};
+}
 async function sounds(id){
  const show=h=>{const el=$('#snd');if(el&&el.dataset.s===id)el.innerHTML=h};
  show('<p>Looking for recordings…</p>');
  try{
-  if(!clips[id]){
-   const url='https://api.inaturalist.org/v1/observations?sounds=true&quality_grade=research&sound_license=cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa&order_by=votes&per_page=3&taxon_name='+encodeURIComponent(bird(id).scientific_name);
-   const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return(await r.json()).results.flatMap(o=>o.sounds.filter(x=>x.file_url).slice(0,1).map(x=>({src:x.file_url,by:x.attribution,page:o.uri,place:o.place_guess})))};
-   let c=await get(url+'&lat=10.5&lng=76.3&radius=800');
-   if(!c.length)c=await get(url);
-   clips[id]=c;
-  }
-  show(clips[id].length?'<p>Listen</p>'+clips[id].map(c=>`<div class="clip"><audio controls preload="none" src="${esc(c.src)}"></audio><small>${esc(c.place)}. ${esc(c.by)}. <a href="${esc(c.page)}" target="_blank">Source</a></small></div>`).join(''):'<p>No recording found for this bird.</p>');
+  if(!clips[id]){const c=await findClips(bird(id));if(!c.list.length){show('<p>No recording found for this bird.</p>');return}clips[id]=c}
+  const{list,from}=clips[id];
+  show(`<p>${from}</p>`+list.map(c=>`<div class="clip"><audio controls preload="none" src="${esc(c.src)}"></audio><small>${esc(c.by)} <a href="${esc(c.page)}" target="_blank">Source</a></small></div>`).join(''));
  }catch(e){show('<p>Could not load sounds. Check your internet and open this bird again.</p>')}
 }
 function detail(id){const b=bird(id);
@@ -124,6 +138,7 @@ document.onclick=async ev=>{const t=ev.target.closest('button');if(!t)return;con
  else if(d.a==='save'){for(const k of['date','time','count','place','notes'])draft[k]=$('#f_'+k).value;if(!draft.date||!draft.time)return alert('Add the date and time.');const old=log;log=[...log.filter(x=>x.id!==draft.id),draft];if(save())history.back();else log=old}
  else if(d.a==='del'&&t.textContent!=='Tap again to delete')t.textContent='Tap again to delete';
  else if(d.a==='del'){log=log.filter(x=>x.id!==draft.id);save();history.back()}
+ else if(d.a==='xc'){localStorage.setItem('klbird.xckey',JSON.stringify($('#xc').value.trim()));for(const k in clips)delete clips[k];t.textContent='Key saved'}
  else if(d.a==='json')download('bird-diary-backup.json',JSON.stringify({log,days}),'application/json')
  else if(d.a==='csv')download('bird-diary.csv','\ufeff'+[['Date','Time','Bird','Scientific name','Count','Place','Doing','Notes'],...log.map(e=>[e.date,e.time,bird(e.bird).common_name,bird(e.bird).scientific_name,e.count,e.place,e.doing.join('; '),e.notes])].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')
  else if(d.a==='off'){await getPics();let n=0,u=Object.values(pics);const c=await caches.open('klbird-img');for(const x of u){try{if(!await c.match(x))await c.add(new Request(x,{mode:'cors'}));n++}catch(e){}$('#msg').textContent=`Saved ${n} of ${u.length} pictures`}}
