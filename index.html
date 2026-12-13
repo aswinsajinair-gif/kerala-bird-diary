@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kerala Bird Diary</title>
-<meta name="theme-color" content="#f1f5fa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#050b12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ead9b8">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Malayalam&display=swap" rel="stylesheet">
 <style>
@@ -51,35 +51,42 @@ label{font-size:14px;color:var(--mute);flex:1;min-width:0}
 .daynote{margin-top:18px;background:repeating-linear-gradient(transparent 0 27px,#8884 27px 28px);border-radius:0;padding:0;line-height:28px;font-family:inherit;resize:vertical}
 audio{width:100%;height:40px;display:block}.clip{margin-bottom:8px}.clip small{display:block;color:var(--mute);font-size:11px}.clip a{color:inherit}
 .chips[hidden]{display:none}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #8886}
-/* modern iOS theme */
-:root{--bg:#f1f5fa;--card:#fff;--ink:#0b1f33;--mute:#66788c;--tint:#0a7ad1;--warm:#ee7d22;--glass:#ffffffb3;--edge:inset 0 1px 0 #fff9,0 8px 28px #0b1f331f}
-@media(prefers-color-scheme:dark){:root{--bg:#050b12;--card:#14202d;--ink:#eef6fd;--mute:#8fa4ba;--tint:#4cb6ff;--glass:#1b2a3ab3;--edge:inset 0 1px 0 #fff2,0 8px 28px #0008}}
-body{font-family:-apple-system,"SF Pro Text",system-ui,"Noto Sans Malayalam",sans-serif;background:radial-gradient(90% 320px at 0 0,#35b4ee40,#0000),radial-gradient(70% 280px at 100% 40px,#ffab4a30,#0000),var(--bg);padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em}
-header{background:none;color:var(--ink);padding-bottom:4px}
-header h1{font-size:32px}header p{color:var(--mute);opacity:1}
-.field,input,textarea{border-radius:14px}
-header input{background:var(--glass);box-shadow:var(--edge);border-radius:99px}
-.chips button,.pick button{background:var(--glass);box-shadow:var(--edge);font-weight:500}
-.chips{padding-top:10px;padding-bottom:10px}
-.chips .on,.pick .on{background:var(--tint);color:#fff}
-.bird{border-radius:24px;box-shadow:0 8px 22px #0b1f331f}
-.bird div.t{position:absolute;inset:auto 0 0;padding:34px 12px 10px;color:#fff;background:linear-gradient(#0000,#000c)}
-.bird small{color:#ffffffcc}
-.seen{background:var(--warm);color:#fff}
-.entry,.page{border-radius:24px;box-shadow:0 8px 22px #0b1f3314}
-.main{background:var(--tint);color:#fff;border-radius:99px;box-shadow:0 8px 20px #0a7ad14d}
-.soft{border-radius:18px}
-.back{background:var(--glass);color:var(--ink);box-shadow:var(--edge);font-weight:600;z-index:6}
-.hero{border-radius:0 0 32px 32px;overflow:hidden}
-nav{left:20px;right:20px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;gap:4px;border-radius:99px;background:var(--glass);box-shadow:var(--edge)}
-nav button{border-radius:99px;padding:5px 0}
-nav .on{background:#0a7ad11f;color:var(--tint)}
-header input,.chips button,.back,nav{-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
 button,.soft{transition:transform .25s cubic-bezier(.3,1.6,.5,1),background-color .2s}
 button:active,.soft:active{transform:scale(.95)}
 #sheet{animation:up .38s cubic-bezier(.2,.9,.25,1)}
 @keyframes up{from{transform:translateY(60px);opacity:0}}
+/* scrapbook theme */
+:root{--bg:#ead9b8;--card:#fffdf6;--ink:#35220f;--mute:#805a37;color-scheme:light;--paper:repeating-linear-gradient(#0000 0 27px,#8a5a3218 27px 28px),#ead9b8;--lift:0 6px 16px #5a3a1a38}
+body,#sheet{background:var(--paper);font-family:system-ui,"Noto Sans Malayalam",sans-serif}
+h1,h2,h3{font-family:Lora,Georgia,"Noto Sans Malayalam",serif}
+header{background:none;color:var(--ink);padding-bottom:4px}header h1{font-size:30px}header p{color:var(--mute);opacity:1}
+header input,.field,input,textarea{background:var(--card);border-radius:6px;box-shadow:0 2px 8px #5a3a1a26}
+.chips button,.pick button{background:var(--card);border-radius:4px;box-shadow:0 2px 6px #5a3a1a2e}
+.chips .on,.pick .on{background:#f2c14e;color:var(--ink);transform:rotate(-2deg)}
+.grid{align-items:start;gap:22px 14px;padding-top:12px}
+.bird{overflow:visible;background:var(--card);border-radius:0;box-shadow:var(--lift);transform:rotate(-1deg)}
+.bird:nth-child(even){transform:rotate(1.2deg)}
+.ph{aspect-ratio:auto;background:none}.ph img{width:100%;height:auto;object-fit:contain}
+.ph:empty{aspect-ratio:1;background:url(icon-192.png) center/40% no-repeat}
+.bird .ph,.moment .ph,.hero{position:relative}
+.bird .ph::before,.moment .ph::before,.hero::before{content:"";position:absolute;z-index:1;top:-9px;left:calc(50% - 28px);width:56px;height:18px;background:#e8774acc;transform:rotate(-4deg)}
+.bird:nth-child(3n+2) .ph::before,.moment:nth-of-type(3n+2) .ph::before{background:#5aa9a0cc}
+.bird:nth-child(3n) .ph::before,.moment:nth-of-type(3n) .ph::before{background:#8c9a4bcc}
+.bird div.t{position:static;background:none;color:var(--ink);padding:8px 10px 10px}.bird small{color:var(--mute)}
+.seen{background:#f2c14e;color:var(--ink);border-radius:3px;transform:rotate(4deg);z-index:2}
+.journal{gap:10px;padding-top:18px}.page{background:none;box-shadow:none;border-radius:0;padding:0}
+.page h2{display:table;margin:0 auto 4px;background:#f2c14e;padding:8px 22px;font-size:20px;transform:rotate(-2deg);box-shadow:0 3px 8px #0003}
+.page>small{display:block;text-align:center;margin-top:10px}
+.moment{display:flow-root;background:var(--card);padding:16px 14px;box-shadow:var(--lift);margin-top:18px}
+.moment .ph{float:right;width:44%;height:auto;padding:0;margin:0 0 8px 12px;background:none;overflow:visible;transform:rotate(3deg);box-shadow:0 4px 10px #0004}
+.moment:nth-of-type(even) .ph{float:left;margin:0 14px 8px 0;transform:rotate(-3deg)}
+.moment p{overflow:visible;line-height:1.55}.moment b{display:block;font-size:19px}
+.tag{display:inline-block;background:#efe2c6;color:#6b4420;border-radius:99px;padding:3px 9px;margin:6px 4px 0 0;font:600 12px system-ui,sans-serif}
+.daynote{background:var(--card) repeating-linear-gradient(#0000 0 27px,#8a5a3230 27px 28px);background-attachment:local;border-radius:0;padding:0 12px;box-shadow:var(--lift)}
+.hero{width:calc(100% - 32px);margin:calc(64px + env(safe-area-inset-top)) 16px 0;border-radius:0;overflow:visible;box-shadow:var(--lift)}
+.main{background:#7a4a24;color:#fff;border-radius:6px;box-shadow:var(--lift)}.soft{border-radius:6px;background:var(--card)}
+.back{background:#f2c14e;color:var(--ink);border-radius:4px}
+nav{left:12px;right:12px;border-radius:12px;background:var(--card)}nav button{border-radius:8px}nav .on{background:#f2c14e66;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1>Kerala Bird Diary</h1><p id="sum"></p><input id="q" type="search" placeholder="Search English, Malayalam or scientific name"></header>
@@ -104,7 +111,7 @@ const icons={birds:'<path d="M3 17c6 2 12-1 12-7a3.500 3.500 0 0 1 7-1l-3 1.500c
 function journal(hit){
  const by={};log.filter(e=>hit(bird(e.bird))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(e=>(by[e.date]||=[]).push(e));
  const pages=Object.keys(by).sort().reverse().map(date=>{const l=by[date],n=new Set(l.map(e=>e.bird)).size;
-  return`<article class="page"><h2>${new Date(date+'T12:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><small>${n} ${n>1?'kinds of bird':'kind of bird'}, ${l.length} ${l.length>1?'sightings':'sighting'}</small>${l.map(e=>{const b=bird(e.bird);return`<button class="moment" data-e="${e.id}"><time>${new Date(date+'T'+e.time).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}, ${esc(e.place)}</time><p><span class="ph">${img(b)}</span>Saw ${e.count>1?esc(e.count)+' × ':''}<b>${esc(b.common_name)}</b>${e.doing.length?', '+esc(e.doing.join(', ').toLowerCase()):''}. ${esc(e.notes)}</p></button>`}).join('')}<textarea class="daynote" data-day="${date}" rows="3" aria-label="Notes about this day" placeholder="How was the day? Weather, sounds, anything else…">${esc(days[date])}</textarea></article>`}).join('');
+  return`<article class="page"><h2>${new Date(date+'T12:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><small>${n} ${n>1?'kinds of bird':'kind of bird'}, ${l.length} ${l.length>1?'sightings':'sighting'}</small>${l.map(e=>{const b=bird(e.bird);return`<button class="moment" data-e="${e.id}"><time>${new Date(date+'T'+e.time).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}, ${esc(e.place)}</time><span class="ph">${img(b)}</span><p><b>${esc(b.common_name)}${e.count>1?' × '+esc(e.count):''}</b>${esc(e.notes)}</p>${e.doing.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</button>`}).join('')}<textarea class="daynote" data-day="${date}" rows="3" aria-label="Notes about this day" placeholder="How was the day? Weather, sounds, anything else…">${esc(days[date])}</textarea></article>`}).join('');
  return pages?`<div class="journal">${pages}</div>`:'<p class="empty">Your journal is empty. Open a bird and tap Log a sighting to start today’s page.</p>';
 }
 document.addEventListener('input',e=>{const d=e.target.dataset.day;if(!d)return;days[d]=e.target.value;try{localStorage.setItem('klbird.days',JSON.stringify(days))}catch(x){}});
